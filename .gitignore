@@ -1,0 +1,8 @@
+node_modules/
+dist/
+work/
+outputs/
+.claude/
+.DS_Store
+*.log
+design-qa.md
