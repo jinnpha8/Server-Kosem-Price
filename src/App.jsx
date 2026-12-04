@@ -4,9 +4,11 @@ import {
   CalendarClock,
   Check,
   ChevronRight,
+  Circle,
   Cloud,
   Container,
   Database,
+  FileText,
   HardDrive,
   Infinity as InfinityIcon,
   Mail,
@@ -17,6 +19,7 @@ import {
   Menu,
   Phone,
   Server,
+  ShieldCheck,
   Smartphone,
   TrendingUp,
   Users,
@@ -91,7 +94,8 @@ const conditions = [
   'สามารถขยายขีดความสามารถในการรองรับผู้ชมเพิ่มเติมได้ โดยแจ้งความต้องการล่วงหน้า',
   'ค่าใช้จ่ายในการขยายระบบจะได้รับการแจ้งและยืนยันก่อนดำเนินการ',
   'ราคาดังกล่าวไม่รวมภาษีมูลค่าเพิ่ม 7%',
-  'ไม่รวมค่าบริการบำรุงรักษาและดูแลแอปพลิเคชัน (M/A)',
+  'ค่าบริการ Server Infrastructure ไม่รวมค่าบำรุงรักษาและดูแลแอปพลิเคชัน (M/A)',
+  'การรับประกันข้อบกพร่องจากการพัฒนาให้เป็นไปตามขอบเขตและระยะเวลาที่ระบุในเอกสารส่งมอบงานเดิม',
   'ไม่รวมค่าพัฒนาหรือปรับปรุงฟังก์ชันเพิ่มเติมของแอปพลิเคชัน',
   'อัตราค่าบริการอาจเปลี่ยนแปลงตามทรัพยากรที่ใช้ รูปแบบการใช้งาน และต้นทุนของผู้ให้บริการโครงสร้างพื้นฐาน โดยจะแจ้งให้ลูกค้าทราบล่วงหน้า',
 ]
@@ -101,11 +105,16 @@ const nav = [
   { href: '#pricing', label: 'ค่าบริการ' },
   { href: '#included', label: 'บริการที่รวม' },
   { href: '#architecture', label: 'โครงสร้างระบบ' },
+  { href: '/quotation', label: 'ใบเสนอราคา' },
 ]
 
 const fmt = (n) => new Intl.NumberFormat('th-TH').format(n)
 const fmt2 = (n) => new Intl.NumberFormat('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)
 const WORK_DAYS = 22
+const REDEPLOY_PRICE = 14485
+const FIRST_MONTH_SUBTOTAL = REDEPLOY_PRICE + BASE_PRICE
+const VAT_AMOUNT = Math.round(FIRST_MONTH_SUBTOTAL * 0.07 * 100) / 100
+const FIRST_MONTH_TOTAL = FIRST_MONTH_SUBTOTAL + VAT_AMOUNT
 
 function BahtIcon({ size = 30 }) {
   return <span className="baht-icon" style={{ width: size, height: size }} aria-hidden="true">฿</span>
@@ -147,9 +156,9 @@ function AnimatedNumber({ value, startFrom }) {
   return fmt(Math.round(shown))
 }
 
-function Brand() {
+function Brand({ href = '#top' }) {
   return (
-    <a className="brand" href="#top" aria-label="VALDUS Live Streaming Infrastructure">
+    <a className="brand" href={href} aria-label="VALDUS Live Streaming Infrastructure">
       <img className="brand-logo" src="/valdus-logo-wide.png" alt="VALDUS" />
       <span className="brand-tag">LIVE STREAMING<br />INFRASTRUCTURE</span>
     </a>
@@ -258,7 +267,7 @@ function Ambient() {
   )
 }
 
-export default function App() {
+function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [tier, setTier] = useState(0)
   const active = tiers[tier]
@@ -519,6 +528,8 @@ export default function App() {
         <div className="shell footer-bottom reveal-on">
           <p>© 2026 VALDUS INTERACTIVE CO., LTD. All rights reserved.</p>
           <p className="footer-legal">
+            <a href="/quotation">ใบเสนอราคา</a>
+            <span>|</span>
             <a href="https://namecard.headarcode.com/" target="_blank" rel="noopener noreferrer">นามบัตรดิจิทัล</a>
             <span>|</span>
             <a href="https://hr.valdus.co.th/about" target="_blank" rel="noopener noreferrer">เกี่ยวกับเรา</a>
@@ -529,4 +540,385 @@ export default function App() {
       </footer>
     </main>
   )
+}
+
+const quoteIncluded = [
+  'ตรวจสอบโครงสร้างและความพร้อมของระบบแอปพลิเคชันเดิม',
+  'จัดเตรียมและตั้งค่าสภาพแวดล้อมบน Server ใหม่',
+  'ติดตั้งและกำหนดค่าระบบฐานข้อมูล',
+  'ติดตั้งและเผยแพร่ Backend, API และ Frontend',
+  'กำหนดค่าการเชื่อมต่อ Domain, DNS และ SSL Certificate',
+  'ตั้งค่าความปลอดภัยและสิทธิ์การเข้าถึงเบื้องต้น',
+  'ทดสอบการทำงานและการเชื่อมต่อของระบบ',
+  'นำระบบขึ้นใช้งานจริง (Production Deployment)',
+  'ส่งมอบระบบภายหลังดำเนินการแล้วเสร็จ',
+]
+
+// ข้อมูลเอกสาร: เว้นว่างไว้ = ไม่แสดงในหน้า กรอกเมื่อพร้อม
+const QUOTE_META = {
+  number: '',           // เลขที่เอกสาร เช่น 'QT-2569-001'
+  issuedDate: '4 ธ.ค. 2569',
+  validUntil: '',       // ราคามีผลถึง เช่น '3 ม.ค. 2570'
+  customer: 'บริษัท โพเทนเชียล เทคโนโลยี จำกัด',         // ชื่อลูกค้า
+  paymentTerms: 'ชำระเงินก่อนเริ่มดำเนินการ',    // เงื่อนไขการชำระเงิน
+}
+const MA_END_DATE = '26 ก.ย. 2569'  // วันที่ระยะ M/A สิ้นสุด เช่น '30 พ.ย. 2569'
+const DELIVERY_DATE = '26 มี.ค. 2569' // วันส่งมอบระบบเดิม ใช้นับรับประกัน 1 ปี
+
+const projectStatuses = [
+  { label: 'ส่งมอบระบบเดิม', value: 'เรียบร้อยแล้ว', tone: 'complete' },
+  { label: 'ระยะเวลาบำรุงรักษา (M/A)', value: MA_END_DATE ? `สิ้นสุดแล้ว เมื่อวันที่ ${MA_END_DATE}` : 'สิ้นสุดแล้ว', tone: 'expired' },
+  { label: 'Server เดิม', value: 'หมดอายุ', tone: 'expired' },
+  { label: 'แนวทางดำเนินการ', value: 'เลือกใช้ Server ตามข้อเสนอของบริษัท หรือจัดหา Server เอง', tone: 'next' },
+  { label: 'กรณีจัดหา Server เอง', value: 'ค่า Re-deployment เป็นไปตามใบเสนอราคานี้ ส่วนค่า Server Infrastructure รายเดือนใช้เฉพาะกรณีเลือก Server ของบริษัท', tone: 'next' },
+  { label: 'การติดตั้งระบบ', value: 'เริ่ม Re-deployment เมื่อได้รับ Server และข้อมูลครบถ้วน แล้วเสร็จภายใน 4 วันทำการ', tone: 'next' },
+]
+
+const postDeliveryRecords = [
+  {
+    task: 'Deploy ระบบใหม่เนื่องจาก Server ขาดอายุ',
+    status: 'รออนุมัติ',
+    date: '4 ธ.ค. 2569',
+    action: 'ยืนยันใบเสนอราคา จัดเตรียม Server และส่งมอบข้อมูลที่จำเป็นต่อการติดตั้ง',
+    cost: `${fmt2(REDEPLOY_PRICE)} บาท`,
+  },
+]
+
+const QUOTATION_ACCESS_HASH = '451cdf191f2ab5f25ccfc70c772ceae53bdf3252ad0a4f03bf2e82d242e75ada'
+const QUOTATION_ACCESS_SESSION = 'valdus-quotation-access'
+
+async function hashAccessCode(value) {
+  const bytes = new TextEncoder().encode(value)
+  const digest = await window.crypto.subtle.digest('SHA-256', bytes)
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+function QuotationAccessGate({ onUnlock }) {
+  const [code, setCode] = useState('')
+  const [error, setError] = useState('')
+  const [pending, setPending] = useState(false)
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    setError('')
+    setPending(true)
+
+    try {
+      const codeHash = await hashAccessCode(code)
+      if (codeHash !== QUOTATION_ACCESS_HASH) {
+        setError('รหัสไม่ถูกต้อง กรุณาตรวจสอบและลองอีกครั้ง')
+        setCode('')
+        return
+      }
+
+      window.sessionStorage.setItem(QUOTATION_ACCESS_SESSION, 'granted')
+      onUnlock()
+    } catch {
+      setError('ไม่สามารถตรวจสอบรหัสได้ กรุณาลองใหม่อีกครั้ง')
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <main className="quotation-access-page">
+      <Ambient />
+      <div className="shell quotation-access-shell">
+        <header className="quotation-access-header">
+          <Brand href="/#top" />
+          <span>SECURE DOCUMENT</span>
+        </header>
+
+        <section className="quotation-access-main" aria-labelledby="quotation-access-title">
+          <div className="quotation-access-copy">
+            <p className="eyebrow">VALDUS INTERACTIVE</p>
+            <h1 id="quotation-access-title">ใบเสนอราคา<br />Live Streaming</h1>
+            <p>เอกสารนี้จำกัดการเข้าถึงสำหรับผู้รับใบเสนอราคา กรุณากรอกรหัสที่ได้รับจากบริษัทเพื่อเปิดดูรายละเอียด</p>
+          </div>
+
+          <form className="quotation-access-form" onSubmit={handleSubmit}>
+            <ShieldCheck size={32} strokeWidth={1.35} aria-hidden="true" />
+            <span className="access-form-label">ยืนยันสิทธิ์การเข้าถึง</span>
+            <label htmlFor="quotation-access-code">รหัสเปิดเอกสาร</label>
+            <input
+              id="quotation-access-code"
+              type="password"
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+              autoComplete="off"
+              autoFocus
+              required
+              aria-describedby={error ? 'quotation-access-error' : undefined}
+            />
+            {error && <p id="quotation-access-error" className="quotation-access-error" role="alert">{error}</p>}
+            <button type="submit" disabled={pending || !code}>{pending ? 'กำลังตรวจสอบ…' : 'เปิดใบเสนอราคา'}</button>
+          </form>
+        </section>
+
+        <footer className="quotation-access-footer">
+          <span>VALDUS INTERACTIVE CO., LTD.</span>
+          <span>เอกสารสำหรับผู้รับที่ได้รับอนุญาตเท่านั้น</span>
+        </footer>
+      </div>
+    </main>
+  )
+}
+
+function QuotationPage() {
+  const [hasAccess, setHasAccess] = useState(() => window.sessionStorage.getItem(QUOTATION_ACCESS_SESSION) === 'granted')
+
+  useEffect(() => {
+    const robots = document.querySelector('meta[name="robots"]')
+    const previous = robots?.getAttribute('content')
+    robots?.setAttribute('content', 'noindex, nofollow')
+    return () => { if (robots && previous) robots.setAttribute('content', previous) }
+  }, [])
+
+  useEffect(() => {
+    const previous = document.title
+    document.title = hasAccess
+      ? 'ใบเสนอราคา Re-deployment ระบบ Live Streaming | VALDUS Interactive'
+      : 'เข้าสู่เอกสารใบเสนอราคา | VALDUS Interactive'
+    return () => { document.title = previous }
+  }, [hasAccess])
+
+  useEffect(() => {
+    if (!hasAccess) return undefined
+
+    const targets = document.querySelectorAll(
+      '.quotation-page .quote-hero, .quotation-page .quote-summary, .quotation-page .quote-grand-total, .quotation-page .quote-project-status, .quotation-page .quote-section, .quotation-page .quote-footer-inner',
+    )
+    targets.forEach((el) => el.classList.add('reveal'))
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in')
+          io.unobserve(entry.target)
+        }
+      }),
+      { threshold: 0.08, rootMargin: '0px 0px -7% 0px' },
+    )
+    targets.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [hasAccess])
+
+  if (!hasAccess) return <QuotationAccessGate onUnlock={() => setHasAccess(true)} />
+
+  return (
+    <main className="quotation-page" id="top">
+      <Ambient />
+      <header className="quote-header">
+        <div className="shell quote-nav">
+          <Brand href="/#top" />
+          <div className="quote-actions">
+            <a href="/#top">กลับหน้าหลัก</a>
+          </div>
+        </div>
+      </header>
+
+      <section className="shell quote-hero">
+        <div>
+          <p className="eyebrow">QUOTATION</p>
+          <h1>ใบเสนอราคา Re-deployment<br />ระบบ Live Streaming</h1>
+          <p className="quote-intro">จัดหา Server รายใหม่ จัดเตรียมโครงสร้างพื้นฐาน และนำระบบเดิมกลับมาติดตั้งเพื่อเปิดให้บริการอีกครั้ง</p>
+        </div>
+        <div className="quote-status">
+          <FileText size={22} strokeWidth={1.4} />
+          <span>ขอบเขตใบเสนอราคา</span>
+          <strong>Re-deployment + Server Infrastructure</strong>
+        </div>
+      </section>
+
+      <dl className="shell quote-meta" aria-label="ข้อมูลเอกสาร">
+        {[
+          ['เลขที่เอกสาร', QUOTE_META.number],
+          ['วันที่ออกเอกสาร', QUOTE_META.issuedDate],
+          ['ราคามีผลถึง', QUOTE_META.validUntil],
+          ['เสนอราคาแก่', QUOTE_META.customer],
+          ['เงื่อนไขการชำระเงิน', QUOTE_META.paymentTerms],
+        ].filter(([, v]) => v).map(([k, v]) => (
+          <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
+
+      <section className="shell quote-summary" aria-labelledby="quote-summary-title">
+        <div className="quote-service">
+          <p className="eyebrow">ONE-TIME SERVICE</p>
+          <h2 id="quote-summary-title">ค่าดำเนินการติดตั้งระบบแบบครั้งเดียว</h2>
+          <div className="quote-main-line">
+            <span>Re-deployment Service</span>
+            <small>นำระบบเดิมกลับมาติดตั้งบน Server Infrastructure ใหม่</small>
+            <strong className="quote-one-time-cost"><span>{fmt2(REDEPLOY_PRICE)}</span><small>บาท</small></strong>
+            <small className="quote-delivery-time"><CalendarClock size={15} /> ระยะดำเนินการ 4 วันทำการ</small>
+          </div>
+          <p className="scope-label">ลำดับการดำเนินงาน</p>
+          <ul className="quote-included">
+            {quoteIncluded.map((item) => <li key={item}><span>{item}</span></li>)}
+          </ul>
+        </div>
+
+        <aside className="quote-price" aria-label="ราคาค่าบริการ Server Infrastructure">
+          <p className="eyebrow">SERVER INFRASTRUCTURE</p>
+          <span className="quote-price-label">ค่าบริการตามรอบการใช้งาน</span>
+          <div className="quote-price-number"><strong>{fmt(BASE_PRICE)}</strong><span>บาท / เดือน</span></div>
+          <div className="quote-price-facts">
+            <p><Users size={17} /> รองรับผู้ชมพร้อมกันสูงสุด 400 คน</p>
+          </div>
+        </aside>
+      </section>
+
+      <section className="shell quote-grand-total" aria-labelledby="quote-total-title">
+        <div className="quote-total-copy">
+          <p className="eyebrow">COST SUMMARY</p>
+          <h2 id="quote-total-title">สรุปค่าใช้จ่ายเริ่มใช้งานครั้งแรก</h2>
+          <div className="quote-total-lines">
+            <div><span>ค่าดำเนินการ Re-deployment (ครั้งเดียว)</span><strong>{fmt2(REDEPLOY_PRICE)} บาท</strong></div>
+            <div><span>ค่าบริการ Server Infrastructure เดือนแรก</span><strong>{fmt2(BASE_PRICE)} บาท</strong></div>
+            <div><span>ภาษีมูลค่าเพิ่ม 7%</span><strong>{fmt2(VAT_AMOUNT)} บาท</strong></div>
+            <div><span>ยอดชำระเดือนแรก (รวมภาษีมูลค่าเพิ่ม)</span><strong>{fmt2(FIRST_MONTH_TOTAL)} บาท</strong></div>
+            <div className="next-month"><span>เดือนถัดไป: ค่าบริการ Server Infrastructure (ยังไม่รวม VAT)</span><strong>{fmt2(BASE_PRICE)} บาท / เดือน</strong></div>
+          </div>
+        </div>
+        <div className="quote-total-result">
+          <span>ยอดรวมก่อนภาษีมูลค่าเพิ่ม (เดือนแรก)</span>
+          <div className="quote-grand-total-price"><strong>{fmt2(FIRST_MONTH_SUBTOTAL)}</strong><span>บาท</span></div>
+          <small>ยังไม่รวมภาษีมูลค่าเพิ่ม 7%</small>
+        </div>
+</section>
+
+      <aside className="shell quote-exclusions" aria-label="รายการที่ไม่รวมในค่าบริการ">
+        <span>หมายเหตุค่าบริการ</span>
+        <p>ราคาทั้งหมดไม่รวมภาษีมูลค่าเพิ่ม 7%</p>
+        <p>ค่าบริการ Server Infrastructure ไม่รวมค่าบำรุงรักษาและดูแลแอปพลิเคชัน (M/A)</p>
+      </aside>
+
+      <section className="shell quote-section quote-ma-option" aria-labelledby="quote-ma-title">
+        <div className="quote-ma-copy">
+          <p className="eyebrow">OPTIONAL APPLICATION MAINTENANCE</p>
+          <h2 id="quote-ma-title">ค่าบริการบำรุงรักษาและดูแลระบบ (M/A)</h2>
+          <p>บริการทางเลือกสำหรับการดูแลระบบตลอดระยะเวลา 12 เดือน โดยไม่รวมอยู่ในยอดเริ่มใช้งานครั้งแรก</p>
+        </div>
+        <div className="quote-ma-price" aria-label="ค่าบริการ M/A 300,000 บาทต่อปี หรือเฉลี่ย 25,000 บาทต่อเดือน">
+          <ShieldCheck size={28} strokeWidth={1.35} aria-hidden="true" />
+          <strong>300,000.00 <small>บาท / ปี</small></strong>
+          <span>เฉลี่ย 25,000.00 บาท / เดือน</span>
+        </div>
+      </section>
+
+      <section className="shell quote-project-status" aria-labelledby="project-status-title">
+        <div className="project-status-head">
+          <p className="eyebrow">CURRENT PROJECT STATUS</p>
+          <h2 id="project-status-title">สถานะโครงการปัจจุบัน</h2>
+          <p>ระบบ Live Streaming ได้พัฒนาและส่งมอบเรียบร้อยแล้ว ปัจจุบันระยะ M/A สิ้นสุดลง และ Server เดิมหมดอายุโดยไม่ได้ต่ออายุ ลูกค้าสามารถเลือกใช้ Server ตามข้อเสนอของบริษัท หรือจัดหา Server เอง เพื่อดำเนินการ Re-deployment</p>
+        </div>
+        <ul className="status-checklist">
+          {projectStatuses.map((item) => (
+            <li className={`status-${item.tone}`} key={item.label}>
+              <span className="status-mark" aria-hidden="true">
+                {item.tone === 'complete' ? <Check size={18} strokeWidth={2.6} /> : item.tone === 'expired' ? <X size={17} strokeWidth={2.6} /> : <Circle size={9} strokeWidth={3} />}
+              </span>
+              <div>
+                <strong>{item.label}</strong>
+                <span>{item.value}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="shell quote-section quote-capacity">
+        <div className="quote-section-head">
+          <div><p className="eyebrow">OPTIONAL CAPACITY EXPANSION</p><h2>ตัวเลือกขยายจำนวนผู้ชม</h2></div>
+          <p>รายการต่อไปนี้เป็นทางเลือกเพิ่มเติม และยังไม่รวมอยู่ในยอดรวมหลัก</p>
+        </div>
+        <div className="quote-table-wrap">
+          <table>
+            <thead><tr><th>ผู้ชมพร้อมกันสูงสุด</th><th>ค่าเพิ่มต่อเดือน</th><th>ค่าบริการรวมต่อเดือน</th><th>ค่าเพิ่มประมาณการต่อวัน</th></tr></thead>
+            <tbody>
+              {tiers.map((item) => (
+                <tr key={item.viewers}>
+                  <td><strong>{fmt(item.viewers)} คน</strong>{item.viewers === 400 && <small>ระดับพื้นฐาน</small>}</td>
+                  <td>{item.extra ? `+${fmt(item.extra)} บาท` : 'รวมแล้ว'}</td>
+                  <td className="capacity-total-price">{fmt(item.total)} บาท</td>
+                  <td>{item.extra ? `${fmt2(item.extra / WORK_DAYS)} บาท` : '–'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="shell quote-section quote-records">
+        <div className="quote-section-head">
+          <div><p className="eyebrow">WORK ITEMS</p><h2>รายการงานภายหลังส่งมอบ</h2></div>
+          <p>แสดงสถานะ วันที่ สิ่งที่ต้องดำเนินการ และค่าใช้จ่ายของแต่ละรายการ</p>
+        </div>
+        <div className="quote-table-wrap">
+          <table>
+            <thead><tr><th>Task</th><th>สถานะ</th><th>วันที่ของสถานะ</th><th>Action ที่ต้องดำเนินการ</th><th>ค่าใช้จ่าย</th></tr></thead>
+            <tbody>
+              {postDeliveryRecords.map((record) => (
+                <tr key={record.task}>
+                  <td><strong>{record.task}</strong></td>
+                  <td><span className="record-status">{record.status}</span></td>
+                  <td>{record.date}</td>
+                  <td>{record.action}</td>
+                  <td className="record-cost">{record.cost}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="shell quote-section quote-maintenance">
+        <div>
+          <p className="eyebrow">SERVICE STATUS</p>
+          <h2>หลักเกณฑ์การพิจารณาค่าใช้จ่าย</h2>
+          <p className="support-origin">โครงการได้ส่งมอบแล้ว และระยะบำรุงรักษาระบบ (M/A) สิ้นสุดแล้ว จึงต้องพิจารณารายการที่แจ้งเข้ามาเป็นรายกรณี</p>
+        </div>
+        <div className="support-rules">
+          <article>
+            <ShieldCheck size={25} strokeWidth={1.4} />
+            <div><span className="rule-status no-charge">ไม่คิดค่าใช้จ่าย</span><strong>ข้อบกพร่องจากงานพัฒนาเดิม</strong><p>หากตรวจสอบแล้วพบว่าเป็นข้อบกพร่องจากงานพัฒนาเดิม และยังอยู่ภายในระยะรับประกัน 1 ปีนับจากวันส่งมอบ{DELIVERY_DATE ? ` (${DELIVERY_DATE})` : ''} จะดำเนินการแก้ไขโดยไม่คิดค่าใช้จ่าย</p></div>
+          </article>
+          <article>
+            <FileText size={25} strokeWidth={1.4} />
+            <div><span className="rule-status chargeable">เสนอราคา</span><strong>งานเพิ่มเติมหรือนอกขอบเขตเดิม</strong><p>การเพิ่มฟังก์ชัน ปรับเปลี่ยนระบบ หรือรายการที่ไม่ได้เป็นข้อบกพร่องจากงานพัฒนาเดิม จะได้รับการประเมินและเสนอราคาก่อนดำเนินการ</p></div>
+          </article>
+          <article>
+            <Server size={25} strokeWidth={1.4} />
+            <div><span className="rule-status chargeable">มีค่าใช้จ่าย</span><strong>การ Deploy ระบบใหม่จากกรณี Server ขาดอายุ</strong><p>หาก Server หมดอายุ ถูกระงับ หรือระบบไม่สามารถใช้งานได้เนื่องจากการไม่ต่ออายุบริการ การติดตั้งและ Deploy ระบบใหม่ถือเป็นงานบริการเพิ่มเติมและมีค่าใช้จ่าย</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section className="shell quote-section quote-terms">
+        <div><p className="eyebrow">SERVICE CONDITIONS</p><h2>เงื่อนไขการให้บริการ</h2></div>
+        <ul>
+          <li>ระบบดังกล่าวเป็นระบบเดิมที่บริษัทได้พัฒนาและส่งมอบเรียบร้อยแล้ว</li>
+          <li>การติดตั้งระบบใหม่เนื่องจาก Server เดิมหมดอายุหรือหยุดให้บริการ ไม่ถือเป็นข้อบกพร่องจากการพัฒนาระบบเดิม และไม่อยู่ภายใต้เงื่อนไขการรับประกันงานพัฒนา</li>
+          <li>ค่าบริการ Re-deployment เป็นค่าดำเนินการนำระบบเดิมกลับมาติดตั้งบนโครงสร้างพื้นฐานใหม่</li>
+          <li>การกู้คืนข้อมูลเดิมขึ้นอยู่กับความพร้อมของข้อมูลสำรอง และความสามารถในการเข้าถึง Server เดิม</li>
+        </ul>
+      </section>
+
+      <section className="shell quote-approval" aria-label="การยืนยันใบเสนอราคา">
+        <div><span>ผู้เสนอราคา</span><i /><small>บริษัท วัลดัส อินเตอร์แอคทีฟ จำกัด</small></div>
+        <div><span>ผู้อนุมัติ / ลูกค้า</span><i /><small>ลงนามและวันที่</small></div>
+      </section>
+
+      <footer className="quote-footer">
+        <div className="shell quote-footer-inner">
+          <Brand href="/#top" />
+          <div><strong>บริษัท วัลดัส อินเตอร์แอคทีฟ จำกัด</strong><span>เลขทะเบียน 0105564086120</span></div>
+          <div><a href="tel:+66614935625"><Phone size={15} />061-493-5625</a><a href="mailto:contact@valdus.co.th"><Mail size={15} />contact@valdus.co.th</a></div>
+        </div>
+      </footer>
+    </main>
+  )
+}
+
+export default function App() {
+  return window.location.pathname.startsWith('/quotation') ? <QuotationPage /> : <LandingPage />
 }
