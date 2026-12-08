@@ -791,6 +791,48 @@ function HandoverPage() {
   )
 }
 
+function QuoteCapacitySelector() {
+  const [selectedTier, setSelectedTier] = useState(0)
+  const selected = tiers[selectedTier]
+  const progress = (selectedTier / (tiers.length - 1)) * 100
+
+  return (
+    <section className="q3-shell q3-section q3-capacity-selector" id="capacity">
+      <p className="q3-kicker">CAPACITY EXPANSION</p>
+      <h2>ขยายจำนวนผู้ชมเมื่อพร้อม</h2>
+      <p className="q3-section-lead">เริ่มต้นที่ 400 คน และเพิ่มความสามารถของระบบได้ตามจำนวนผู้ชมที่ต้องการ</p>
+
+      <div className="q3-capacity-control">
+        <div className="q3-capacity-readout" aria-live="polite"><strong>{fmt(selected.viewers)}</strong><span>ผู้ชมพร้อมกันสูงสุด</span></div>
+        <input
+          type="range"
+          min="0"
+          max={tiers.length - 1}
+          step="1"
+          value={selectedTier}
+          onChange={(event) => setSelectedTier(Number(event.target.value))}
+          aria-label="เลือกจำนวนผู้ชมพร้อมกันสูงสุด"
+          aria-valuetext={`${fmt(selected.viewers)} คน`}
+          style={{ '--capacity-progress': `${progress}%` }}
+        />
+        <div className="q3-capacity-options">
+          {tiers.map((tier, index) => <button type="button" key={tier.viewers} className={index === selectedTier ? 'is-active' : ''} onClick={() => setSelectedTier(index)}>{fmt(tier.viewers)}<small> คน</small></button>)}
+        </div>
+      </div>
+
+      <table className="q3-data-table q3-capacity-price-table">
+        <tbody>
+          <tr><td>ผู้ชมพร้อมกันสูงสุด</td><td><strong>{fmt(selected.viewers)} คน</strong></td></tr>
+          <tr><td>ค่าใช้จ่ายเพิ่มเติมต่อเดือน</td><td><strong>{selected.extra ? `${fmt2(selected.extra)} บาท` : '0.00 บาท'}</strong></td></tr>
+          <tr><td>ค่าบริการ Server รวมต่อเดือน</td><td><strong>{fmt2(selected.total)} บาท</strong></td></tr>
+          <tr><td>ค่าเพิ่มกรณีเปิดเฉพาะวันที่ถ่ายทอดสด</td><td><strong>{selected.extra ? `ประมาณ ${fmt2(selected.extra / WORK_DAYS)} บาท / วัน` : 'รวมในค่าบริการพื้นฐาน'}</strong></td></tr>
+        </tbody>
+      </table>
+      <p className="q3-capacity-footnote">กรณีเพิ่มความจุเฉพาะวันที่ถ่ายทอดสด กรุณาแจ้งทีมงานล่วงหน้าก่อนวันใช้งาน · ราคาไม่รวมภาษีมูลค่าเพิ่ม 7%</p>
+    </section>
+  )
+}
+
 function QuotationRedesign() {
   return (
     <main className="quote-v3" id="top">
@@ -799,6 +841,7 @@ function QuotationRedesign() {
           <Brand href="#top" />
           <nav aria-label="เมนูใบเสนอราคา">
             <a href="#price">ราคา</a>
+            <a href="#capacity">ขยายผู้ชม</a>
             <a href="#scope">ขอบเขตงาน</a>
             <a href="#system">ระบบในขอบเขต</a>
           </nav>
@@ -886,6 +929,8 @@ function QuotationRedesign() {
         </div>
         <p className="q3-note">ค่าบริการ Server Infrastructure ไม่รวมค่าบำรุงรักษาและดูแลแอปพลิเคชัน (M/A)</p>
       </section>
+
+      <QuoteCapacitySelector />
 
       <section className="q3-shell q3-section" id="scope">
         <p className="q3-kicker">SCOPE OF WORK</p>
