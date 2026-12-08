@@ -1003,7 +1003,19 @@ function QuotationRedesign() {
       <section className="q3-shell q3-section q3-ma">
         <p className="q3-kicker">OPTIONAL MAINTENANCE</p>
         <h2>บริการดูแลระบบ (M/A)</h2>
-        <p className="q3-section-lead">เป็นบริการทางเลือก ไม่รวมอยู่ในยอดเริ่มใช้งานครั้งแรก</p>
+        <p className="q3-section-lead">บริการดูแลตัวแอปพลิเคชันหลังเปิดใช้งาน เพื่อให้ระบบทำงานต่อเนื่องและมีทีมเทคนิคช่วยตรวจสอบเมื่อเกิดปัญหา</p>
+        <div className="q3-ma-scope">
+          <h3>สิ่งที่ได้รับตลอดระยะเวลา 12 เดือน</h3>
+          <ul>
+            <li><Check size={18} /><span><strong>ตรวจสอบการทำงานของแอปพลิเคชัน</strong> ครอบคลุม Frontend, Backend, API และฐานข้อมูล</span></li>
+            <li><Check size={18} /><span><strong>วิเคราะห์และแก้ไขเหตุขัดข้อง</strong> ที่เกิดจากการทำงานของระบบเดิม</span></li>
+            <li><Check size={18} /><span><strong>ดูแลการเชื่อมต่อระบบ</strong> เช่น Domain, SSL, SMTP และบริการภายนอกที่เกี่ยวข้อง</span></li>
+            <li><Check size={18} /><span><strong>อัปเดตด้านเทคนิคที่จำเป็น</strong> เพื่อความปลอดภัยและความเข้ากันได้ของระบบ</span></li>
+            <li><Check size={18} /><span><strong>ช่วยตรวจสอบข้อมูลสำรองและการกู้คืน</strong> ตามข้อมูลสำรองที่มีอยู่</span></li>
+            <li><Check size={18} /><span><strong>ให้คำปรึกษาด้านการใช้งานและการขยายระบบ</strong> เมื่อจำนวนผู้ใช้หรือปริมาณข้อมูลเพิ่มขึ้น</span></li>
+          </ul>
+          <p className="q3-ma-exclusion"><strong>ไม่รวม:</strong> งานพัฒนาฟีเจอร์ใหม่ การเปลี่ยนแปลงนอกขอบเขตเดิม ค่าบริการ Server, SMTP และบริการจากผู้ให้บริการภายนอก</p>
+        </div>
         <div className="q3-ma-price"><strong>300,000.00 <small>บาท / ปี</small></strong><span>เฉลี่ย 25,000.00 บาท / เดือน</span></div>
       </section>
 
