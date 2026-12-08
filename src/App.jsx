@@ -18,6 +18,7 @@ import {
   MapPin,
   Menu,
   Phone,
+  Printer,
   Server,
   ShieldCheck,
   Smartphone,
@@ -112,7 +113,10 @@ const fmt = (n) => new Intl.NumberFormat('th-TH').format(n)
 const fmt2 = (n) => new Intl.NumberFormat('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)
 const WORK_DAYS = 22
 const REDEPLOY_PRICE = 14485
-const FIRST_MONTH_SUBTOTAL = REDEPLOY_PRICE + BASE_PRICE
+const SMTP_PRICE = 4200
+const SMTP_EMAIL_QUOTA = 50000
+const MONTHLY_RECURRING = BASE_PRICE + SMTP_PRICE
+const FIRST_MONTH_SUBTOTAL = REDEPLOY_PRICE + MONTHLY_RECURRING
 const VAT_AMOUNT = Math.round(FIRST_MONTH_SUBTOTAL * 0.07 * 100) / 100
 const FIRST_MONTH_TOTAL = FIRST_MONTH_SUBTOTAL + VAT_AMOUNT
 
@@ -554,6 +558,38 @@ const quoteIncluded = [
   'ส่งมอบระบบภายหลังดำเนินการแล้วเสร็จ',
 ]
 
+const serverEnvironments = [
+  {
+    code: 'UAT',
+    title: 'Server UAT',
+    description: 'เครื่องทดสอบสำหรับทดลองใช้งาน ตรวจสอบความถูกต้อง และยืนยันความพร้อมของระบบก่อนเปิดให้บริการจริง',
+    specs: [
+      ['CPU', '2 vCPU'],
+      ['RAM', '4 GB'],
+      ['พื้นที่จัดเก็บข้อมูล', '100 GB'],
+    ],
+  },
+  {
+    code: 'PRODUCTION',
+    title: 'Server Production',
+    description: 'เครื่องใช้งานจริงสำหรับจัดเก็บรูปภาพไก่ บันทึกข้อมูลในระบบ และเรียกดูรูปภาพย้อนหลัง',
+    specs: [
+      ['CPU', '4 vCPU'],
+      ['RAM', '16 GB'],
+      ['พื้นที่จัดเก็บข้อมูล', '300 GB'],
+    ],
+  },
+]
+
+const serverBenefits = [
+  'พื้นที่สำหรับจัดเก็บรูปภาพไก่และข้อมูลภายในระบบ',
+  'รองรับการอัปโหลดและเรียกดูรูปภาพย้อนหลังภายในขนาดพื้นที่ที่กำหนด',
+  'แยกเครื่องทดสอบออกจากเครื่องใช้งานจริงอย่างชัดเจน',
+  'ทีมงานดูแล Server และตรวจสอบการทำงานของระบบ',
+  'ตรวจสอบและแก้ไขปัญหาที่เกี่ยวข้องกับ Server',
+  'ให้คำแนะนำเมื่อจำเป็นต้องเพิ่มพื้นที่จัดเก็บข้อมูลหรือขยายกำลังเครื่อง',
+]
+
 // ข้อมูลเอกสาร: เว้นว่างไว้ = ไม่แสดงในหน้า กรอกเมื่อพร้อม
 const QUOTE_META = {
   number: '',           // เลขที่เอกสาร เช่น 'QT-2569-001'
@@ -664,6 +700,286 @@ function QuotationAccessGate({ onUnlock }) {
   )
 }
 
+const handoverItems = [
+  { title: 'ส่งมอบระบบเวอร์ชันล่าสุด', detail: 'ได้ดำเนินการส่งมอบงานระบบล่าสุดให้แก่ลูกค้าเรียบร้อยแล้ว' },
+  { title: 'อบรมการใช้งานระบบ (Training)', detail: 'ได้ดำเนินการอบรมและอธิบายแนวทางการใช้งานระบบแก่ผู้เกี่ยวข้องแล้ว' },
+  { title: 'ส่งมอบคู่มือการใช้งาน', detail: 'ได้จัดส่งคู่มือและข้อมูลประกอบการใช้งานระบบเรียบร้อยแล้ว' },
+]
+
+const handoverAccessItems = [
+  ['Domain และ GoDaddy', 'ส่งมอบข้อมูลที่เกี่ยวข้องแล้ว'],
+  ['ต่ออายุชื่อโดเมน kosemapp.com', 'ดำเนินการและส่งมอบเรียบร้อยแล้ว'],
+  ['System Email', 'ส่งมอบข้อมูลที่เกี่ยวข้องแล้ว'],
+  ['Apple Developer', 'ส่งมอบข้อมูลที่เกี่ยวข้องแล้ว'],
+  ['Android Developer', 'ส่งมอบข้อมูลที่เกี่ยวข้องแล้ว'],
+  ['Melon', 'ส่งมอบข้อมูลที่เกี่ยวข้องแล้ว'],
+]
+
+function HandoverPage() {
+  useEffect(() => {
+    document.title = 'สรุปการส่งมอบงานระบบ KOSEM | VALDUS Interactive'
+  }, [])
+
+  return (
+    <main className="handover-page">
+      <Ambient />
+      <header className="handover-nav">
+        <div className="shell handover-nav-inner">
+          <Brand href="/#top" />
+          <div>
+            <a href="/quotation">กลับหน้าใบเสนอราคา</a>
+            <button type="button" onClick={() => window.print()}><Printer size={18} />พิมพ์ / บันทึก PDF</button>
+          </div>
+        </div>
+      </header>
+
+      <article className="shell handover-sheet">
+        <header className="handover-title">
+          <div>
+            <p className="eyebrow">PROJECT HANDOVER RECORD</p>
+            <h1>สรุปการส่งมอบงานระบบ KOSEM</h1>
+            <p>เอกสารยืนยันรายการที่บริษัทได้ดำเนินการ ส่งมอบ และอบรมให้แก่ลูกค้าแล้ว</p>
+          </div>
+          <dl>
+            <div><dt>โครงการ</dt><dd>Application KOSEM</dd></div>
+            <div><dt>สถานะ</dt><dd>ส่งมอบงานล่าสุดแล้ว</dd></div>
+            <div><dt>วันที่จัดทำ</dt><dd>8 ธันวาคม 2569</dd></div>
+          </dl>
+        </header>
+
+        <section className="handover-section handover-completed" aria-labelledby="handover-completed-title">
+          <div className="handover-section-title">
+            <span>01</span>
+            <div><p>COMPLETED</p><h2 id="handover-completed-title">รายการที่ดำเนินการแล้ว</h2></div>
+          </div>
+          <ol>
+            {handoverItems.map((item) => (
+              <li key={item.title}>
+                <span className="handover-check"><Check size={17} strokeWidth={2} /></span>
+                <div><strong>{item.title}</strong><p>{item.detail}</p></div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="handover-section handover-access" aria-labelledby="handover-access-title">
+          <div className="handover-section-title">
+            <span>02</span>
+            <div><p>ACCESS & SERVICES</p><h2 id="handover-access-title">ระบบและข้อมูลที่ได้ส่งมอบ</h2></div>
+          </div>
+          <ul>
+            {handoverAccessItems.map(([name, status]) => (
+              <li key={name}>
+                <span className="handover-access-name"><i><Check size={15} strokeWidth={2.4} /></i>{name}</span>
+                <strong>{status}</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <aside className="handover-security-note">
+          <ShieldCheck size={19} strokeWidth={1.5} />
+          <p>เพื่อความปลอดภัย เอกสารฉบับนี้ไม่แสดงรหัสผ่าน รหัส OTP รหัสยืนยัน หรือข้อมูลสำหรับเข้าสู่ระบบ หากต้องส่งมอบข้อมูลลับเพิ่มเติม กรุณาดำเนินการผ่านช่องทางที่ปลอดภัย</p>
+        </aside>
+
+        <section className="handover-signatures" aria-label="การลงนามรับทราบ">
+          <div><span>ผู้ส่งมอบงาน</span><i /><small>บริษัท วัลดัส อินเตอร์แอคทีฟ จำกัด</small></div>
+          <div><span>ผู้รับมอบงาน / ผู้รับทราบ</span><i /><small>ลงนามและวันที่</small></div>
+        </section>
+      </article>
+    </main>
+  )
+}
+
+function QuotationRedesign() {
+  return (
+    <main className="quote-v3" id="top">
+      <header className="q3-nav">
+        <div className="q3-shell q3-nav-inner">
+          <Brand href="#top" />
+          <nav aria-label="เมนูใบเสนอราคา">
+            <a href="#price">ราคา</a>
+            <a href="#scope">ขอบเขตงาน</a>
+            <a href="#system">ระบบในขอบเขต</a>
+          </nav>
+          <button type="button" onClick={() => window.print()}><Printer size={19} />พิมพ์ / PDF</button>
+        </div>
+      </header>
+
+      <section className="q3-shell q3-hero">
+        <p className="q3-kicker">OFFICIAL QUOTATION</p>
+        <h1>ใบเสนอราคา<br />Re-deployment ระบบ KOSEM</h1>
+        <p className="q3-lead">ข้อเสนอค่าดำเนินการนำระบบ KOSEM Live Streaming กลับมาติดตั้งบน Server Infrastructure ใหม่ พร้อมทดสอบและเปิดให้บริการจริง</p>
+        <div className="q3-current"><Circle size={11} fill="currentColor" /><span>สถานะปัจจุบัน</span><strong>ระบบเดิมส่งมอบแล้ว · Server เดิมหมดอายุ</strong></div>
+        <dl className="q3-meta">
+          <div><dt>เสนอราคาแก่</dt><dd>{QUOTE_META.customer}</dd></div>
+          <div><dt>วันที่ออกเอกสาร</dt><dd>{QUOTE_META.issuedDate}</dd></div>
+          <div><dt>เงื่อนไขการชำระเงิน</dt><dd>{QUOTE_META.paymentTerms}</dd></div>
+        </dl>
+      </section>
+
+      <section className="q3-shell q3-section q3-pricing" id="price">
+        <p className="q3-kicker">PRICE SUMMARY</p>
+        <h2>รายการเสนอราคา</h2>
+        <p className="q3-section-lead">ค่าดำเนินการครั้งเดียวและค่าบริการ Server รายเดือนสำหรับระบบ KOSEM</p>
+
+        <div className="q3-price-list">
+          <article>
+            <span>ค่าติดตั้งระบบครั้งเดียว</span>
+            <strong>{fmt2(REDEPLOY_PRICE)} <small>บาท</small></strong>
+            <p>Re-deployment ระบบเดิมบน Server Infrastructure ใหม่ · ระยะดำเนินการ 4 วันทำการ</p>
+            <details className="q3-price-details">
+              <summary>ดูรายละเอียดค่าติดตั้ง <ChevronRight size={20} /></summary>
+              <ul>
+                <li>ตรวจสอบโครงสร้างและความพร้อมของระบบเดิม</li>
+                <li>จัดเตรียม Server และติดตั้งระบบฐานข้อมูล</li>
+                <li>ติดตั้ง Backend, API และ Frontend</li>
+                <li>กำหนดค่า Domain, DNS, SSL และความปลอดภัยเบื้องต้น</li>
+                <li>ทดสอบระบบและนำขึ้นใช้งานจริง</li>
+              </ul>
+            </details>
+          </article>
+          <article>
+            <span>ค่าบริการ Server Infrastructure</span>
+            <strong>{fmt(BASE_PRICE)} <small>บาท / เดือน</small></strong>
+            <p>รองรับผู้ชมพร้อมกันสูงสุด 400 คน · เดือนแรกและเดือนถัดไป</p>
+            <details className="q3-price-details">
+              <summary>ดูรายละเอียด Server <ChevronRight size={20} /></summary>
+              <ul>
+                <li>Server สำหรับการทำงานของระบบ KOSEM</li>
+                <li>Docker Containers และระบบฐานข้อมูล</li>
+                <li>CDN ตามจำนวนผู้ชมที่กำหนด</li>
+                <li>ถ่ายทอดสดได้ไม่จำกัดจำนวนครั้ง</li>
+                <li>รองรับการขยายจำนวนผู้ชมในอนาคต</li>
+              </ul>
+            </details>
+          </article>
+          <article>
+            <span>ค่าบริการ SMTP</span>
+            <strong>{fmt(SMTP_PRICE)} <small>บาท / เดือน</small></strong>
+            <p>บริการส่งอีเมลผ่านระบบของบริษัท รองรับสูงสุด {fmt(SMTP_EMAIL_QUOTA)} อีเมลต่อเดือน</p>
+            <details className="q3-price-details">
+              <summary>ดูรายละเอียด SMTP <ChevronRight size={20} /></summary>
+              <ul>
+                <li>ใช้งานบริการ SMTP ที่บริษัทจัดเตรียมและดูแล</li>
+                <li>รองรับปริมาณการส่งสูงสุด {fmt(SMTP_EMAIL_QUOTA)} อีเมลต่อเดือน</li>
+                <li>คิดค่าบริการเป็นรายเดือน เดือนละ {fmt(SMTP_PRICE)} บาท</li>
+                <li>หากต้องการเพิ่มปริมาณการส่ง จะประเมินและเสนอราคาก่อนดำเนินการ</li>
+              </ul>
+            </details>
+          </article>
+        </div>
+
+        <div className="q3-total">
+          <span>ยอดเริ่มใช้งานเดือนแรก</span>
+          <strong>{fmt2(FIRST_MONTH_SUBTOTAL)} <small>บาท</small></strong>
+          <dl className="q3-total-breakdown">
+            <div><dt>Re-deployment</dt><dd>{fmt2(REDEPLOY_PRICE)} บาท</dd></div>
+            <div><dt>Server Infrastructure เดือนแรก</dt><dd>{fmt2(BASE_PRICE)} บาท</dd></div>
+            <div><dt>SMTP เดือนแรก</dt><dd>{fmt2(SMTP_PRICE)} บาท</dd></div>
+            <div className="is-subtotal"><dt>รวมก่อนภาษีมูลค่าเพิ่ม</dt><dd>{fmt2(FIRST_MONTH_SUBTOTAL)} บาท</dd></div>
+            <div><dt>ภาษีมูลค่าเพิ่ม 7%</dt><dd>{fmt2(VAT_AMOUNT)} บาท</dd></div>
+            <div className="is-grand-total"><dt>ยอดชำระเดือนแรก</dt><dd>{fmt2(FIRST_MONTH_TOTAL)} บาท</dd></div>
+            <div className="is-next-month"><dt>เดือนถัดไป: Server + SMTP</dt><dd>{fmt2(MONTHLY_RECURRING)} บาท / เดือน</dd></div>
+          </dl>
+          <p>ค่าใช้จ่ายเดือนถัดไปยังไม่รวมภาษีมูลค่าเพิ่ม 7%</p>
+        </div>
+        <p className="q3-note">ค่าบริการ Server Infrastructure ไม่รวมค่าบำรุงรักษาและดูแลแอปพลิเคชัน (M/A)</p>
+      </section>
+
+      <section className="q3-shell q3-section" id="scope">
+        <p className="q3-kicker">SCOPE OF WORK</p>
+        <h2>ลำดับการดำเนินงาน</h2>
+        <p className="q3-section-lead">เริ่มดำเนินการเมื่อได้รับ Server และข้อมูลที่จำเป็นครบถ้วน</p>
+        <ol className="q3-timeline">
+          {quoteIncluded.map((item, index) => (
+            <li key={item}><span>{String(index + 1).padStart(2, '0')}</span><strong>{item}</strong></li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="q3-shell q3-section q3-showcase">
+        <p className="q3-kicker">SYSTEM IN SCOPE</p>
+        <h2>ระบบ KOSEM Live Streaming</h2>
+        <p className="q3-section-lead">หน้าจอของระบบที่อยู่ในขอบเขตการ Re-deployment ตามใบเสนอราคาฉบับนี้</p>
+        <div className="q3-phones" aria-label="ตัวอย่างหน้าจอแอปพลิเคชัน">
+          <figure><img src="/app/login.png" alt="หน้าลงชื่อเข้าใช้ระบบ KOSEM" /><figcaption>ลงชื่อเข้าใช้</figcaption></figure>
+          <figure><img src="/app/home.png" alt="หน้าชุมชนและโพสต์ระบบ KOSEM" /><figcaption>ชุมชนและโพสต์</figcaption></figure>
+          <figure><img src="/app/live.png" alt="หน้าถ่ายทอดสดระบบ KOSEM" /><figcaption>ถ่ายทอดสด</figcaption></figure>
+        </div>
+      </section>
+
+      <section className="q3-shell q3-section" id="system">
+        <p className="q3-kicker">SERVER ENVIRONMENT</p>
+        <h2>โครงสร้าง Server ที่จัดเตรียม</h2>
+        <p className="q3-section-lead">แยกเครื่องทดสอบออกจากเครื่องใช้งานจริง เพื่อลดผลกระทบต่อผู้ใช้งาน</p>
+        <div className="q3-server-list">
+          {serverEnvironments.map((environment) => (
+            <article key={environment.code}>
+              <div><span>{environment.code}</span><h3>{environment.title}</h3><p>{environment.description}</p></div>
+              <table className="q3-data-table q3-spec-table">
+                <thead><tr><th>ทรัพยากร</th><th>ขนาดที่จัดเตรียม</th></tr></thead>
+                <tbody>{environment.specs.map(([label, value]) => <tr key={label}><td>{label}</td><td><strong>{value}</strong></td></tr>)}</tbody>
+              </table>
+            </article>
+          ))}
+        </div>
+        <div className="q3-capacity"><Users size={26} /><div><span>PLANNED CAPACITY</span><strong>วางแผนรองรับผู้ใช้งานพร้อมกันสูงสุด 10,000 คน</strong><p>จำนวนที่รองรับได้จริงขึ้นอยู่กับรูปแบบการใช้งาน ผลการทดสอบ และคุณภาพอินเทอร์เน็ต</p></div></div>
+      </section>
+
+      <section className="q3-shell q3-section" id="handover">
+        <p className="q3-kicker">PROJECT HANDOVER</p>
+        <h2>รายการที่ส่งมอบเรียบร้อยแล้ว</h2>
+        <p className="q3-section-lead">งานส่วนนี้ดำเนินการเสร็จสิ้นแล้วและไม่ใช่งานที่เสนอราคาใหม่</p>
+        <div className="q3-table-wrap">
+          <table className="q3-data-table q3-handover-table">
+            <thead><tr><th>รายการ</th><th>รายละเอียด</th><th>สถานะ</th></tr></thead>
+            <tbody>
+              {handoverItems.map((item) => <tr key={item.title}><td><strong>{item.title}</strong></td><td>{item.detail}</td><td><span className="q3-done"><Check size={16} />เรียบร้อยแล้ว</span></td></tr>)}
+              {handoverAccessItems.map(([name, status]) => <tr key={name}><td><strong>{name}</strong></td><td>{status}</td><td><span className="q3-done"><Check size={16} />เรียบร้อยแล้ว</span></td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="q3-shell q3-section">
+        <p className="q3-kicker">CURRENT STATUS & NEXT STEP</p>
+        <h2>สถานะและสิ่งที่ต้องดำเนินการต่อ</h2>
+        <div className="q3-table-wrap">
+          <table className="q3-data-table q3-status-table">
+            <thead><tr><th>รายการ</th><th>สถานะ / แนวทางดำเนินการ</th></tr></thead>
+            <tbody>
+              {projectStatuses.map((item) => <tr key={item.label} className={`is-${item.tone}`}><td><span className="q3-status-icon">{item.tone === 'complete' ? <Check size={17} /> : item.tone === 'expired' ? <X size={17} /> : <ChevronRight size={17} />}</span><strong>{item.label}</strong></td><td>{item.value}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="q3-shell q3-section q3-ma">
+        <p className="q3-kicker">OPTIONAL MAINTENANCE</p>
+        <h2>บริการดูแลระบบ (M/A)</h2>
+        <p className="q3-section-lead">เป็นบริการทางเลือก ไม่รวมอยู่ในยอดเริ่มใช้งานครั้งแรก</p>
+        <div className="q3-ma-price"><strong>300,000.00 <small>บาท / ปี</small></strong><span>เฉลี่ย 25,000.00 บาท / เดือน</span></div>
+      </section>
+
+      <section className="q3-shell q3-section q3-conditions">
+        <p className="q3-kicker">SERVICE CONDITIONS</p>
+        <h2>เงื่อนไขสำคัญ</h2>
+        <ul>
+          <li>การติดตั้งระบบใหม่จากกรณี Server เดิมหมดอายุ ไม่ถือเป็นข้อบกพร่องจากการพัฒนาระบบเดิม</li>
+          <li>ข้อบกพร่องจากงานพัฒนาเดิมที่ยังอยู่ในระยะรับประกัน จะดำเนินการแก้ไขโดยไม่คิดค่าใช้จ่าย</li>
+          <li>งานพัฒนาเพิ่มเติมหรือการเปลี่ยนแปลงนอกขอบเขตเดิม จะเสนอราคาแยกก่อนดำเนินการ</li>
+          <li>การกู้คืนข้อมูลขึ้นอยู่กับความพร้อมของข้อมูลสำรองและการเข้าถึง Server เดิม</li>
+        </ul>
+      </section>
+
+      <footer className="q3-footer">
+        <div className="q3-shell"><Brand href="#top" /><p>บริษัท วัลดัส อินเตอร์แอคทีฟ จำกัด · 061-493-5625 · contact@valdus.co.th</p></div>
+      </footer>
+    </main>
+  )
+}
+
 function QuotationPage() {
   const [hasAccess, setHasAccess] = useState(() => window.sessionStorage.getItem(QUOTATION_ACCESS_SESSION) === 'granted')
 
@@ -703,45 +1019,54 @@ function QuotationPage() {
   }, [hasAccess])
 
   if (!hasAccess) return <QuotationAccessGate onUnlock={() => setHasAccess(true)} />
+  return <QuotationRedesign />
 
-  return (
-    <main className="quotation-page" id="top">
+  if (false) return (
+    <main className="quotation-page proposal-v2" id="top">
       <Ambient />
       <header className="quote-header">
         <div className="shell quote-nav">
           <Brand href="/#top" />
-          <div className="quote-actions">
-            <a href="/#top">กลับหน้าหลัก</a>
-          </div>
+          <nav className="proposal-nav" aria-label="เมนูใบเสนอราคา">
+            <a href="#overview">ภาพรวมโครงการ</a>
+            <a href="#scope">ขอบเขตงาน</a>
+            <a href="#system">สถาปัตยกรรมระบบ</a>
+            <a href="#pricing">ราคาและเงื่อนไข</a>
+            <a href="#handover">รายการส่งมอบ</a>
+          </nav>
+          <div className="quote-actions"><button type="button" onClick={() => window.print()}><Printer size={17} />พิมพ์ / บันทึก PDF</button></div>
         </div>
       </header>
 
-      <section className="shell quote-hero">
-        <div>
-          <p className="eyebrow">QUOTATION</p>
-          <h1>ใบเสนอราคา Re-deployment<br />ระบบ Live Streaming</h1>
-          <p className="quote-intro">จัดหา Server รายใหม่ จัดเตรียมโครงสร้างพื้นฐาน และนำระบบเดิมกลับมาติดตั้งเพื่อเปิดให้บริการอีกครั้ง</p>
+      <section className="quote-opening-slide quote-screen" id="overview">
+        <div className="shell quote-hero">
+          <div className="proposal-hero-copy">
+            <p className="eyebrow">QUOTATION</p>
+            <h1><span>ใบเสนอราคา</span><strong>Re-deployment</strong><span>ระบบ Live Streaming</span></h1>
+            <p className="quote-intro">จัดหา Server รายใหม่ จัดเตรียมโครงสร้างพื้นฐาน และนำระบบเดิมกลับมาติดตั้งเพื่อเปิดให้บริการอีกครั้ง</p>
+            <div className="quote-status">
+              <FileText size={22} strokeWidth={1.4} />
+              <span>ขอบเขตใบเสนอราคา</span>
+              <strong>Re-deployment + Server Infrastructure</strong>
+            </div>
+          </div>
+          <div className="proposal-visual" aria-hidden="true"><i /><i /><i /><span /></div>
         </div>
-        <div className="quote-status">
-          <FileText size={22} strokeWidth={1.4} />
-          <span>ขอบเขตใบเสนอราคา</span>
-          <strong>Re-deployment + Server Infrastructure</strong>
-        </div>
+
+        <dl className="shell quote-meta" aria-label="ข้อมูลเอกสาร">
+          {[
+            ['เลขที่เอกสาร', QUOTE_META.number],
+            ['วันที่ออกเอกสาร', QUOTE_META.issuedDate],
+            ['ราคามีผลถึง', QUOTE_META.validUntil],
+            ['เสนอราคาแก่', QUOTE_META.customer],
+            ['เงื่อนไขการชำระเงิน', QUOTE_META.paymentTerms],
+          ].filter(([, v]) => v).map(([k, v]) => (
+            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
       </section>
 
-      <dl className="shell quote-meta" aria-label="ข้อมูลเอกสาร">
-        {[
-          ['เลขที่เอกสาร', QUOTE_META.number],
-          ['วันที่ออกเอกสาร', QUOTE_META.issuedDate],
-          ['ราคามีผลถึง', QUOTE_META.validUntil],
-          ['เสนอราคาแก่', QUOTE_META.customer],
-          ['เงื่อนไขการชำระเงิน', QUOTE_META.paymentTerms],
-        ].filter(([, v]) => v).map(([k, v]) => (
-          <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
-        ))}
-      </dl>
-
-      <section className="shell quote-summary" aria-labelledby="quote-summary-title">
+      <section className="shell quote-summary" id="scope" aria-labelledby="quote-summary-title">
         <div className="quote-service">
           <p className="eyebrow">ONE-TIME SERVICE</p>
           <h2 id="quote-summary-title">ค่าดำเนินการติดตั้งระบบแบบครั้งเดียว</h2>
@@ -767,7 +1092,27 @@ function QuotationPage() {
         </aside>
       </section>
 
-      <section className="shell quote-grand-total" aria-labelledby="quote-total-title">
+      <section className="shell quote-section quote-application-showcase" aria-labelledby="quote-showcase-title">
+        <div className="quote-section-head">
+          <div>
+            <p className="eyebrow">APPLICATION SHOWCASE</p>
+            <h2 id="quote-showcase-title">ตัวอย่างระบบที่ส่งมอบ</h2>
+          </div>
+          <p>ตัวอย่างหน้าลงชื่อเข้าใช้ หน้าชุมชนและโพสต์ และหน้าถ่ายทอดสดของระบบเดิมที่นำกลับมาติดตั้งบน Server Infrastructure ใหม่</p>
+        </div>
+        <figure className="quote-showcase-figure">
+          <img
+            src="/app/kosem-application-showcase.png"
+            alt="ตัวอย่างแอปพลิเคชัน KOSEM FARM ประกอบด้วยหน้าลงชื่อเข้าใช้ หน้าชุมชนและโพสต์ และหน้าถ่ายทอดสด"
+            width="1590"
+            height="1000"
+            loading="lazy"
+          />
+          <figcaption>ระบบเดิมของลูกค้าจะได้รับการติดตั้งและทดสอบการทำงานบนโครงสร้างพื้นฐานใหม่ก่อนเปิดให้บริการจริง</figcaption>
+        </figure>
+      </section>
+
+      <section className="shell quote-grand-total" id="pricing" aria-labelledby="quote-total-title">
         <div className="quote-total-copy">
           <p className="eyebrow">COST SUMMARY</p>
           <h2 id="quote-total-title">สรุปค่าใช้จ่ายเริ่มใช้งานครั้งแรก</h2>
@@ -791,6 +1136,49 @@ function QuotationPage() {
         <p>ราคาทั้งหมดไม่รวมภาษีมูลค่าเพิ่ม 7%</p>
         <p>ค่าบริการ Server Infrastructure ไม่รวมค่าบำรุงรักษาและดูแลแอปพลิเคชัน (M/A)</p>
       </aside>
+
+      <section className="shell quote-section quote-server-plan" id="system" aria-labelledby="quote-server-plan-title">
+        <div className="quote-section-head server-plan-head">
+          <div>
+            <p className="eyebrow">SERVER ENVIRONMENT</p>
+            <h2 id="quote-server-plan-title">โครงสร้าง Server ที่จัดเตรียมสำหรับระบบ</h2>
+          </div>
+          <p>แยกสภาพแวดล้อมสำหรับการทดสอบออกจากระบบที่เปิดให้บริการจริง เพื่อลดผลกระทบต่อการใช้งานของลูกค้า</p>
+        </div>
+
+        <div className="server-environment-grid">
+          {serverEnvironments.map((environment) => (
+            <article className="server-environment" key={environment.code}>
+              <header>
+                <Server size={26} strokeWidth={1.35} aria-hidden="true" />
+                <div><span>{environment.code}</span><h3>{environment.title}</h3></div>
+              </header>
+              <p>{environment.description}</p>
+              <dl>
+                {environment.specs.map(([label, value]) => (
+                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                ))}
+              </dl>
+            </article>
+          ))}
+        </div>
+
+        <div className="server-capacity-note">
+          <Users size={28} strokeWidth={1.35} aria-hidden="true" />
+          <div>
+            <span>PLANNED CAPACITY</span>
+            <strong>วางแผนรองรับผู้ใช้งานพร้อมกันสูงสุด 10,000 คน</strong>
+            <p>จำนวนที่รองรับได้จริงขึ้นอยู่กับรูปแบบการใช้งาน ผลการทดสอบประสิทธิภาพของระบบ และคุณภาพการเชื่อมต่ออินเทอร์เน็ต</p>
+          </div>
+        </div>
+
+        <div className="server-benefits">
+          <h3>สิ่งที่ลูกค้าจะได้รับ</h3>
+          <ul>
+            {serverBenefits.map((benefit) => <li key={benefit}><Check size={18} strokeWidth={1.7} aria-hidden="true" /><span>{benefit}</span></li>)}
+          </ul>
+        </div>
+      </section>
 
       <section className="shell quote-section quote-ma-option" aria-labelledby="quote-ma-title">
         <div className="quote-ma-copy">
@@ -824,6 +1212,34 @@ function QuotationPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="shell quote-section quote-handover-summary" id="handover" aria-labelledby="quote-handover-title">
+        <div className="quote-section-head">
+          <div><p className="eyebrow">PROJECT HANDOVER</p><h2 id="quote-handover-title">รายการส่งมอบและสถานะการดำเนินงาน</h2></div>
+          <p>สรุปรายการที่บริษัทได้ดำเนินการ ส่งมอบ และอบรมให้แก่ลูกค้าเรียบร้อยแล้ว</p>
+        </div>
+
+        <div className="quote-handover-columns">
+          <div className="quote-handover-group">
+            <h3><Check size={21} strokeWidth={2.5} /> ดำเนินการเรียบร้อยแล้ว</h3>
+            <ul className="quote-handover-completed">
+              {handoverItems.map((item) => (
+                <li key={item.title}><span><Check size={17} strokeWidth={2.5} /></span><div><strong>{item.title}</strong><p>{item.detail}</p></div></li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="quote-handover-group">
+            <h3><Check size={21} strokeWidth={2.5} /> ระบบและข้อมูลที่ส่งมอบแล้ว</h3>
+            <ul className="quote-handover-access-list">
+              {handoverAccessItems.map(([name, status]) => (
+                <li key={name}><span><Check size={15} strokeWidth={2.5} /></span><div><strong>{name}</strong><small>{status}</small></div></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
       </section>
 
       <section className="shell quote-section quote-capacity">
@@ -903,11 +1319,6 @@ function QuotationPage() {
         </ul>
       </section>
 
-      <section className="shell quote-approval" aria-label="การยืนยันใบเสนอราคา">
-        <div><span>ผู้เสนอราคา</span><i /><small>บริษัท วัลดัส อินเตอร์แอคทีฟ จำกัด</small></div>
-        <div><span>ผู้อนุมัติ / ลูกค้า</span><i /><small>ลงนามและวันที่</small></div>
-      </section>
-
       <footer className="quote-footer">
         <div className="shell quote-footer-inner">
           <Brand href="/#top" />
@@ -920,5 +1331,7 @@ function QuotationPage() {
 }
 
 export default function App() {
-  return window.location.pathname.startsWith('/quotation') ? <QuotationPage /> : <LandingPage />
+  if (window.location.pathname.startsWith('/handover')) return <HandoverPage />
+  if (window.location.pathname.startsWith('/quotation')) return <QuotationPage />
+  return <LandingPage />
 }
